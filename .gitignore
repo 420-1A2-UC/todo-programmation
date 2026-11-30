@@ -1,0 +1,7 @@
+.idea
+.claude
+/uv.lock
+.venv
+__pycache__
+.ide
+.vscode
