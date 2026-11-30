@@ -1,4 +1,7 @@
-import app
+from app import Application
 
 if __name__ == '__main__':
-    app.Application.run(self=app.Application())
+    app = Application()
+    app.run()
+    app.loop()
+    app.status()
