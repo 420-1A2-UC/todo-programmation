@@ -1,5 +1,6 @@
 # Exemple d'implémentation de commande de haut niveau.
 # Ce fichier montre comment concevoir une action modulaire avec validation et retour utilisateur.
+# Vous pouvez directement cloné ce fichier et le modifier avec la logique prévu
 
 try:
     from commande.cli import enregistrer_commande
@@ -10,8 +11,10 @@ except ModuleNotFoundError:
 # Exemple d'action de haut niveau : création guidée d'une tâche avec validation.
 def action_ajouter_exemple() -> None:
     print("\n" + "-" * 32)
-    print("--- AJOUTER UNE TÂCHE (EXEMPLE) ---")
+    print("--- AJOUTER UNE TÂCHE (EXEMPLE) ---") # Modifier avec le nom de la commande
     print("-" * 32)
+
+    ### EXEMPLE CONCRET
 
     # 1. Saisie et validation du titre
     titre = input("Titre de la tâche : ").strip()
