@@ -1,6 +1,6 @@
 # Module principal définissant la classe Application et la gestion de son cycle de vie.
 
-from commande.cli import executer_menu
+from utils.cli import executer_menu
 
 
 # Gère le cycle de vie et l'exécution de l'application.

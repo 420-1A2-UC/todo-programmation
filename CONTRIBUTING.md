@@ -4,14 +4,16 @@ Ce guide explique la marche à suivre pour travailler en équipe sur le projet, 
 
 ## Vue d'ensemble de l'architecture
 
-Le projet repose sur trois niveaux d'abstraction :
+Le projet repose sur des niveaux d'abstraction clairs :
 
 1. Point d'entrée (`main.py`) : initialise et lance le programme.
 2. Gestionnaire d'application (`app.py`) : contrôle l'état et le cycle de vie de l'application (`Application`).
-3. Système de commandes (`commande/cli.py`) : gère l'affichage du menu et exécute les objets `Commande` enregistrés.
+3. Système de commandes et menu (`utils/cli.py`) : gère l'affichage du menu et exécute les objets `Commande` enregistrés.
+4. Wrapper de stockage (`utils/stockage.py`) : gère la persistance JSON (`taches.json`), les identifiants uniques et les opérations de données.
+5. Actions de commandes (`commande/`) : implémente la logique métier de chaque commande (ex: `commande/exemple.py`).
 
 ```text
-main.py ──> Application (app.py) ──> Menu CLI (commande/cli.py) ──> Commande.executer()
+main.py ──> Application (app.py) ──> Menu CLI (utils/cli.py) ──> Commande ──> Stockage JSON (utils/stockage.py)
 ```
 
 ## 1. Flux de travail avec Git
@@ -58,11 +60,11 @@ Rendez-vous ensuite sur GitHub pour ouvrir une Pull Request vers la branche `mas
 
 ## 2. Structure et fonctionnement des commandes
 
-Le dossier `commande/` contient le système de menu et les actions associées.
+Le dossier `commande/` contient les implémentations des commandes et le dossier `utils/` fournit les outils CLI et de stockage.
 
 ### L'objet Commande et le registre
 
-Le fichier `commande/cli.py` définit la classe `Commande` et un registre central sous forme de dictionnaire (`COMMANDES`).
+Le fichier `utils/cli.py` définit la classe `Commande` et un registre central sous forme de dictionnaire (`COMMANDES`).
 
 Chaque commande est encapsulée dans un objet `Commande` contenant :
 - Une clé texte (le numéro du choix dans le menu, par exemple `"1"`, `"2"`, `"3"`)
@@ -73,9 +75,11 @@ Le menu principal affiche automatiquement toutes les commandes enregistrées et 
 
 ### La fonction d'enregistrement
 
-La fonction `enregistrer_commande` permet d'associer un numéro, un libellé et une fonction :
+La fonction `enregistrer_commande` (disponible dans `utils.cli`) permet d'associer un numéro, un libellé et une fonction :
 
 ```python
+from utils.cli import enregistrer_commande
+
 enregistrer_commande("1", "Ajouter une tâche", action_ajouter)
 ```
 
@@ -85,10 +89,11 @@ Un exemple complet et prêt à l'emploi est disponible dans `commande/exemple.py
 
 ### Exemple de commande complète (`commande/exemple.py`)
 
-Le fichier `commande/exemple.py` montre comment demander des informations à l'utilisateur, valider ses entrées et confirmer la création :
+Le fichier `commande/exemple.py` montre comment demander des informations à l'utilisateur, valider ses entrées et sauvegarder la tâche avec le wrapper `stockage` :
 
 ```python
-from commande.cli import enregistrer_commande
+from utils import stockage
+from utils.cli import enregistrer_commande
 
 def action_ajouter_exemple() -> None:
     print("\n--- AJOUTER UNE TÂCHE (EXEMPLE) ---")
@@ -101,37 +106,73 @@ def action_ajouter_exemple() -> None:
     responsable = input("Responsable : ").strip() or "Non assigné"
     
     print("Priorité : 1. Faible | 2. Moyenne | 3. Élevée")
-    choix = input("Votre choix (1-3) : ").strip()
+    choix = input("Votre choix (1-3) [défaut: 2] : ").strip()
     priorite = {"1": "Faible", "2": "Moyenne", "3": "Élevée"}.get(choix, "Moyenne")
     
-    print(f"Tâche '{titre}' créée avec succès (Responsable: {responsable}, Priorité: {priorite}).")
+    date_limite = input("Date limite (ex: 2026-12-13 ou optionnel) : ").strip()
+
+    # Sauvegarde automatique dans taches.json avec génération d'identifiant unique
+    tache = stockage.ajouter_tache(
+        titre=titre,
+        description=description,
+        responsable=responsable,
+        priorite=priorite,
+        date_limite=date_limite,
+        statut="À faire",
+    )
+    
+    print(f"Tâche #{tache['id']} '{titre}' créée avec succès !")
 
 def enregistrer_exemple() -> None:
     enregistrer_commande("1", "Ajouter une tâche (exemple)", action_ajouter_exemple)
 ```
 
-### Modifier une commande existante
+## 4. Utilisation du wrapper de stockage (`utils/stockage.py`)
 
-Pour implémenter l'une des fonctionnalités prévues :
+Pour que personne n'ait à gérer manuellement l'ouverture des fichiers, les erreurs de décodage ou les identifiants uniques, le module `utils/stockage.py` fournit des fonctions prêtes à l'emploi.
 
-1. Créez un fichier dans le dossier `commande/` (par exemple `commande/ajouter.py` ou `commande/supprimer.py`).
-2. Définissez votre fonction d'action en validant les saisies.
-3. Enregistrez votre fonction avec `enregistrer_commande` dans `cli.py` ou via une fonction d'enregistrement dédiée.
-
-### Ajouter une nouvelle option
-
-Pour ajouter une nouvelle option dans le menu :
+Consultez le guide complet [STOCKAGE.md](STOCKAGE.md) pour la documentation détaillée de chaque fonction et des exemples supplémentaires.
 
 ```python
-from commande.cli import enregistrer_commande
+from utils import stockage
 
-def action_exporter() -> None:
-    print("\nExportation des tâches en cours...")
+# 1. Récupérer toutes les tâches (liste de dictionnaires)
+taches = stockage.charger_taches()
 
-enregistrer_commande("8", "Exporter les tâches", action_exporter)
+# 2. Ajouter une tâche (génère automatiquement l'ID et sauvegarde le JSON)
+nouvelle_tache = stockage.ajouter_tache(
+    titre="Préparer le rapport",
+    description="Remplir le tableau des algorithmes",
+    responsable="Alex",
+    priorite="Élevée",
+    date_limite="2026-12-13",
+    statut="À faire",
+)
+
+# 3. Trouver une tâche par son identifiant
+tache = stockage.trouver_tache_par_id(1)  # Renvoie le dict ou None
+
+# 4. Modifier les champs d'une tâche
+stockage.modifier_tache(1, description="Nouvelle description", priorite="Faible")
+
+# 5. Mettre à jour le statut d'une tâche
+stockage.modifier_statut(1, "En cours")  # "À faire", "En cours", "Terminée"
+
+# 6. Supprimer une tâche par son identifiant
+succes = stockage.supprimer_tache(1)  # Renvoie True si supprimée, False sinon
+
+# 7. Rechercher des tâches par mot-clé (titre ou description)
+resultats = stockage.rechercher_taches("rapport")
+
+# 8. Obtenir le résumé global
+resume = stockage.obtenir_resume()
+# Résultat : {"total": 5, "a_faire": 2, "en_cours": 2, "terminee": 1}
+
+# 9. Trier une liste de tâches
+taches_triees = stockage.trier_taches(taches, critere="priorite")  # "id", "priorite", "date_limite"
 ```
 
-## 4. Règles de style et bonnes pratiques
+## 5. Règles de style et bonnes pratiques
 
 - Utilisez des commentaires débutant par `#` pour documenter vos fonctions et modules (évitez les docstrings avec triples guillemets).
 - Ajoutez des annotations de type sur les fonctions (`def ma_fonction() -> None:`).

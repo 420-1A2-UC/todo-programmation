@@ -1,13 +1,18 @@
 # Exemple d'implémentation de commande de haut niveau.
-# Ce fichier montre comment concevoir une action modulaire avec validation et retour utilisateur.
+# Ce fichier montre comment concevoir une action modulaire avec validation et persistance JSON.
 
-try:
-    from commande.cli import enregistrer_commande
-except ModuleNotFoundError:
-    from cli import enregistrer_commande
+import sys
+from pathlib import Path
+
+# Permet l'exécution directe autonome du script
+if __name__ == "__main__" and __package__ is None:
+    sys.path.append(str(Path(__file__).parent.parent))
+
+from utils.cli import enregistrer_commande
+from utils import stockage
 
 
-# Exemple d'action de haut niveau : création guidée d'une tâche avec validation.
+# Exemple d'action de haut niveau : création guidée d'une tâche avec validation et sauvegarde JSON.
 def action_ajouter_exemple() -> None:
     print("\n" + "-" * 32)
     print("--- AJOUTER UNE TÂCHE (EXEMPLE) ---")
@@ -31,13 +36,27 @@ def action_ajouter_exemple() -> None:
     priorites = {"1": "Faible", "2": "Moyenne", "3": "Élevée"}
     priorite = priorites.get(choix_priorite, "Moyenne")
 
-    # 5. Confirmation de l'enregistrement
+    # 5. Saisie de la date limite
+    date_limite = input("Date limite (ex: 2026-12-13 ou optionnel) : ").strip()
+
+    # 6. Sauvegarde automatique via le wrapper de stockage
+    tache = stockage.ajouter_tache(
+        titre=titre,
+        description=description,
+        responsable=responsable,
+        priorite=priorite,
+        date_limite=date_limite,
+        statut="À faire",
+    )
+
+    # 7. Confirmation visuelle avec l'identifiant généré
     print("-" * 32)
-    print(f"Tâche '{titre}' créée avec succès !")
-    print(f"  Description : {description if description else 'Aucune'}")
-    print(f"  Responsable : {responsable}")
-    print(f"  Priorité    : {priorite}")
-    print(f"  Statut      : À faire")
+    print(f"Tâche #{tache['id']} '{tache['titre']}' enregistrée avec succès dans le fichier JSON !")
+    print(f"  Description : {tache['description'] if tache['description'] else 'Aucune'}")
+    print(f"  Responsable : {tache['responsable']}")
+    print(f"  Priorité    : {tache['priorite']}")
+    print(f"  Date limite : {tache['date_limite'] if tache['date_limite'] else 'Non définie'}")
+    print(f"  Statut      : {tache['statut']}")
     print("-" * 32)
 
 

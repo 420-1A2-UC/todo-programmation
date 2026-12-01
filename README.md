@@ -6,11 +6,14 @@ Les tâches à réaliser sont répertoriées dans l'onglet **Issues**. Vous pouv
 
 ## Architecture globale
 
-Le projet est découpé en trois couches simples :
+Le projet est découpé en modules simples :
 
 - `main.py` : Point d'entrée du programme.
 - `app.py` : Gestion du cycle de vie de l'application (démarrage, boucle, arrêt).
-- `commande/` : Module contenant le menu (`cli.py`), le registre des commandes et un exemple d'implémentation (`exemple.py`).
+- `utils/` : Boîte à outils utilitaires du projet :
+  - `utils/cli.py` : Gestion de l'affichage du menu console et registre dynamique des commandes.
+  - `utils/stockage.py` : Wrapper de persistance JSON (`taches.json`) et manipulation des données (ajout, recherche, modification, suppression). Voir le guide complet [STOCKAGE.md](STOCKAGE.md).
+- `commande/` : Dossier contenant les actions du menu et un exemple d'implémentation (`exemple.py`).
 
 ## Contribuer au projet
 
