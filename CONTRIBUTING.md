@@ -1,8 +1,8 @@
 # Guide de contribution
 
-Ce guide explique la marche à suivre pour travailler en équipe sur le projet, créer une branche, implémenter une commande et proposer vos modifications avec une demande de fusion (Pull Request).
+Ce guide explique comment créer une branche, enregistrer tes modifications et proposer une pull request sur GitHub.
 
-## Vue d'ensemble de l'architecture
+## 1. Mettre à jour le projet
 
 Le projet repose sur des niveaux d'abstraction clairs :
 
@@ -27,33 +27,28 @@ Avant de commencer une tâche, assurez-vous d'être sur la branche principale à
 ```bash
 git checkout master
 git pull
-git checkout -b feature/nom-de-votre-tache
 ```
 
-Nommez votre branche selon la tâche à réaliser (par exemple `feature/ajouter-tache` ou `feature/supprimer-tache`).
+## 2. Créer une branche
 
-### Tester vos changements
-
-Lancez le programme en local pour vérifier que tout fonctionne :
+Ne travaille pas directement sur `master`. Crée une branche avec un nom descriptif en minuscules, sans espaces ni accents (par exemple `feature/ajout-tache` ou `fix/correction-boucle`) :
 
 ```bash
-python main.py
+git checkout -b feature/nom-de-branche
 ```
 
-Ou si vous utilisez `uv` :
+## 3. Tester les modifications
+
+Si `uv` n'est pas encore installé sur ta machine :
+
+- macOS et Linux : `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- Windows (PowerShell) : `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+- Avec pip : `pip install uv`
+
+Pour tester le code localement :
 
 ```bash
 uv run python main.py
-```
-
-### Sauvegarder et envoyer vos modifications
-
-Une fois votre travail terminé et testé :
-
-```bash
-git add .
-git commit -m "Description claire de vos modifications"
-git push -u origin feature/nom-de-votre-tache
 ```
 
 Rendez-vous ensuite sur GitHub pour ouvrir une Pull Request vers la branche `master`.
@@ -66,10 +61,7 @@ Le dossier `commande/` contient les implémentations des commandes et le dossier
 
 Le fichier `utils/cli.py` définit la classe `Commande` et un registre central sous forme de dictionnaire (`COMMANDES`).
 
-Chaque commande est encapsulée dans un objet `Commande` contenant :
-- Une clé texte (le numéro du choix dans le menu, par exemple `"1"`, `"2"`, `"3"`)
-- Un titre descriptif (affiché dans le menu console)
-- Une fonction Python (`action`) exécutée lorsque l'utilisateur sélectionne cette option
+Vérifie l'état de tes fichiers, ajoute-les puis crée un commit avec un message qui résume ce que tu as fait :
 
 Le menu principal affiche automatiquement toutes les commandes enregistrées et exécute la méthode `commande.executer()` correspondante.
 
@@ -83,11 +75,11 @@ from utils.cli import enregistrer_commande
 enregistrer_commande("1", "Ajouter une tâche", action_ajouter)
 ```
 
-## 3. Comment implémenter ou ajouter une commande
+Évite les messages vagues comme `fix` ou `test`.
 
-Un exemple complet et prêt à l'emploi est disponible dans `commande/exemple.py`. Vous pouvez vous en inspirer pour créer vos propres fonctionnalités.
+## 5. Envoyer la branche sur GitHub
 
-### Exemple de commande complète (`commande/exemple.py`)
+Pour le premier envoi de ta branche :
 
 Le fichier `commande/exemple.py` montre comment demander des informations à l'utilisateur, valider ses entrées et sauvegarder la tâche avec le wrapper `stockage` :
 
@@ -174,7 +166,7 @@ taches_triees = stockage.trier_taches(taches, critere="priorite")  # "id", "prio
 
 ## 5. Règles de style et bonnes pratiques
 
-- Utilisez des commentaires débutant par `#` pour documenter vos fonctions et modules (évitez les docstrings avec triples guillemets).
-- Ajoutez des annotations de type sur les fonctions (`def ma_fonction() -> None:`).
-- Validez les entrées utilisateur pour éviter les erreurs lors de la saisie de dates, de nombres ou de champs vides.
-- Gardez des fonctions courtes avec une seule responsabilité pour faciliter la relecture et les tests.
+1. Ouvre la page du dépôt sur GitHub.
+2. Clique sur Compare & pull request.
+3. Remplis le titre et décris brièvement tes changements.
+4. Clique sur Create pull request.
