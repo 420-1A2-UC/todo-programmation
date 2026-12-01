@@ -1,9 +1,10 @@
-"""Point d'entrée principal de l'application."""
+# Point d'entrée principal du gestionnaire de tâches.
 
 from app import Application
 
 
-if __name__ == "__main__":
+# Initialise, démarre et exécute la boucle principale de l'application.
+def main() -> None:
     # 1. Instanciation de l'application
     app = Application()
 
@@ -15,3 +16,7 @@ if __name__ == "__main__":
 
     # 4. Affichage du statut final
     app.status()
+
+
+if __name__ == "__main__":
+    main()
