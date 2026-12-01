@@ -1,34 +1,47 @@
 # Gestionnaire de tâches
 
-Consultez le fichier `Mini_Projet_Gestion_Taches_Python.pdf` pour les consignes complètes du projet.
+Application console de gestion de tâches développée en Python dans le cadre du cours d'introduction aux algorithmes.
 
-Les tâches à réaliser sont répertoriées dans l'onglet **Issues**. Vous pouvez suivre l'avancement global dans l'onglet **Projects**.
+Le document `Mini_Projet_Gestion_Taches_Python.pdf` contient les consignes détaillées et les critères d'évaluation.
 
-## Architecture globale
+## Prérequis et installation
 
-Le projet est découpé en trois couches simples :
+Le projet utilise `uv` pour gérer l'environnement Python.
 
-- `main.py` : Point d'entrée du programme.
-- `app.py` : Gestion du cycle de vie de l'application (démarrage, boucle, arrêt).
-- `commande/` : Module contenant le menu (`cli.py`), le registre des commandes et un exemple d'implémentation (`exemple.py`).
+Si `uv` n'est pas installé sur ta machine :
 
-## Contribuer au projet
+- macOS et Linux :
+  ```bash
+  curl -LsSf https://astral.sh/uv/install.sh | sh
+  ```
+- Windows (PowerShell) :
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+- Avec pip :
+  ```bash
+  pip install uv
+  ```
 
-Pour contribuer :
-1. Créez votre propre branche à partir de `master`.
-2. Travaillez sur votre fonctionnalité.
-3. Ouvrez une Pull Request (PR) pour fusionner votre code dans `master`.
+## Lancer l'application
 
-Consultez le fichier [CONTRIBUTING.md](CONTRIBUTING.md) pour le guide complet sur la structure des commandes et la façon d'en ajouter de nouvelles.
+Pour exécuter le programme :
 
-## Lancement de l'application
+```bash
+uv run python main.py
+```
+
+Sans `uv`, tu peux aussi utiliser directement Python 3 :
 
 ```bash
 python main.py
 ```
 
-Ou avec `uv` :
+## Organisation et suivi du travail
 
-```bash
-uv run python main.py
-```
+- Onglet Issues : liste des tâches à réaliser et des fonctionnalités à développer.
+- Onglet Projects : tableau de bord pour suivre l'avancement global de l'équipe.
+
+## Contribution
+
+Pour participer au développement (création de branche, commits, push et pull requests), consulte le [guide de contribution](CONTRIBUTING.md).
