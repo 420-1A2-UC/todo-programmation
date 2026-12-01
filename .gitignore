@@ -1,7 +1,23 @@
-.idea
-.claude
+# Fichiers de cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# IDE et éditeurs
+.idea/
+.vscode/
+.ide/
+.claude/
+
+# Caches d'outils
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Verrouillage uv
 /uv.lock
-.venv
-__pycache__
-.ide
-.vscode
