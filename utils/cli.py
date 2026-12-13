@@ -38,7 +38,24 @@ def action_ajouter() -> None:
 
 
 def action_afficher() -> None:
-    print("-> Option choisie : Afficher les tâches")
+    # afficher les tache
+    taches = stockage.charger_taches()
+    if not taches:
+        print("\nAucune tâche enregistrée pour le moment")
+        return
+    
+    # demmender a l untilisateur quel choix de tri il veux
+    print("Ordre : 1.  ordre d’ajout | 2. priorité | 3. date limite")
+    choix = input("Votre choix (1-3) [défaut: 2] : ")
+    ordre = {"1": "ordre d’ajout", "2": "priorite", "3": "date_limite"}.get(choix, "priorite")
+
+    # tri les tache
+    taches_triees = stockage.trier_taches(taches, critere=ordre)
+
+    # les differente valeur qui vont etre inprimer
+    for t in taches_triees:
+        print(f"#{t['id']} | {t['titre']} | Responsable: {t['responsable']} | Priorité: {t['priorite']} | Statut: {t['statut']}| Date limite: {t['date_limite']}")
+
 
 
 def action_rechercher() -> None:
