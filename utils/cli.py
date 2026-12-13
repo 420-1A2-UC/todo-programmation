@@ -62,7 +62,17 @@ def action_afficher() -> None:
 
 
 def action_rechercher() -> None:
-    print("-> Option choisie : Rechercher une tâche")
+    # rechercher un mot_cle
+    mot_cle = input("\nentrer le mot rechercher : ")
+    resultats = stockage.rechercher_taches(mot_cle)
+
+    # afficher la tache trouver
+    if not resultats:
+        print("\nmot rechercher pas trouver")
+    print()
+    for t in resultats:
+        print(f"#{t['id']} | {t['titre']} | Responsable: {t['responsable']} | Priorité: {t['priorite']} | Statut: {t['statut']}| Date limite: {t['date_limite']}")
+        print()
 
 
 def action_modifier() -> None:
