@@ -3,6 +3,9 @@
 from dataclasses import dataclass
 from typing import Callable
 
+# Importer la gestion de stockage
+import stockage
+
 # Type d'une action de commande : fonction sans argument ne retournant rien.
 TypeAction = Callable[[], None]
 
