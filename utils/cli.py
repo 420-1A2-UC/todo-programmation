@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 # Importer la gestion de stockage
-import stockage
+from utils import stockage
 
 # Type d'une action de commande : fonction sans argument ne retournant rien.
 TypeAction = Callable[[], None]
@@ -76,7 +76,47 @@ def action_rechercher() -> None:
 
 
 def action_modifier() -> None:
-    print("-> Option choisie : Modifier une tâche")
+    taches = stockage.charger_taches()
+    if not taches:
+        print("\nAucune tâche enregistrée.")
+        return
+
+    print("\n--- MODIFIER UNE TÂCHE ---")
+    for t in taches:
+        print(f"#{t['id']} - {t['titre']} [{t['statut']}]")
+
+    saisie = input("ID de la tâche à modifier : ").strip()
+    if not saisie.isdigit():
+        print("Identifiant invalide.")
+        return
+
+    id_tache = int(saisie)
+    tache = stockage.trouver_tache_par_id(id_tache)
+    if tache is None:
+        print("Tâche introuvable.")
+        return
+
+    titre = input(f"Nouveau titre [{tache['titre']}] : ").strip() or tache["titre"]
+    description = input(f"Nouvelle description [{tache['description']}] : ").strip() or tache["description"]
+    responsable = input(f"Nouveau responsable [{tache['responsable']}] : ").strip() or tache["responsable"]
+
+    print("Priorité : 1. Faible | 2. Moyenne | 3. Élevée")
+    choix_priorite = input(f"Nouvelle priorité (1-3) [{tache['priorite']}] : ").strip()
+    priorite = {"1": "Faible", "2": "Moyenne", "3": "Élevée"}.get(choix_priorite, tache["priorite"])
+
+    date_limite = input(f"Nouvelle date limite [{tache['date_limite']}] : ").strip() or tache["date_limite"]
+
+    if stockage.modifier_tache(
+        id_tache,
+        titre=titre,
+        description=description,
+        responsable=responsable,
+        priorite=priorite,
+        date_limite=date_limite,
+    ):
+        print("Tâche modifiée avec succès.")
+    else:
+        print("Erreur lors de la modification.")
 
 
 def action_modifier_statut() -> None:
