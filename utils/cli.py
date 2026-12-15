@@ -77,46 +77,53 @@ def action_rechercher() -> None:
 
 def action_modifier() -> None:
     taches = stockage.charger_taches()
-    if not taches:
-        print("\nAucune tâche enregistrée.")
+    if len(taches) == 0:
+        print("Aucune tâche enregistrée.")
         return
 
-    print("\n--- MODIFIER UNE TÂCHE ---")
     for t in taches:
-        print(f"#{t['id']} - {t['titre']} [{t['statut']}]")
+        print(t["id"], "-", t["titre"])
 
-    saisie = input("ID de la tâche à modifier : ").strip()
-    if not saisie.isdigit():
+    try:
+        id_tache = int(input("ID de la tâche à modifier : "))
+    except ValueError:
         print("Identifiant invalide.")
         return
 
-    id_tache = int(saisie)
     tache = stockage.trouver_tache_par_id(id_tache)
     if tache is None:
         print("Tâche introuvable.")
         return
 
-    titre = input(f"Nouveau titre [{tache['titre']}] : ").strip() or tache["titre"]
-    description = input(f"Nouvelle description [{tache['description']}] : ").strip() or tache["description"]
-    responsable = input(f"Nouveau responsable [{tache['responsable']}] : ").strip() or tache["responsable"]
+    titre = input("Nouveau titre : ")
+    if titre == "":
+        titre = tache["titre"]
+
+    description = input("Nouvelle description : ")
+    if description == "":
+        description = tache["description"]
+
+    responsable = input("Nouveau responsable : ")
+    if responsable == "":
+        responsable = tache["responsable"]
 
     print("Priorité : 1. Faible | 2. Moyenne | 3. Élevée")
-    choix_priorite = input(f"Nouvelle priorité (1-3) [{tache['priorite']}] : ").strip()
-    priorite = {"1": "Faible", "2": "Moyenne", "3": "Élevée"}.get(choix_priorite, tache["priorite"])
-
-    date_limite = input(f"Nouvelle date limite [{tache['date_limite']}] : ").strip() or tache["date_limite"]
-
-    if stockage.modifier_tache(
-        id_tache,
-        titre=titre,
-        description=description,
-        responsable=responsable,
-        priorite=priorite,
-        date_limite=date_limite,
-    ):
-        print("Tâche modifiée avec succès.")
+    choix = input("Votre choix (1-3) : ")
+    if choix == "1":
+        priorite = "Faible"
+    elif choix == "2":
+        priorite = "Moyenne"
+    elif choix == "3":
+        priorite = "Élevée"
     else:
-        print("Erreur lors de la modification.")
+        priorite = tache["priorite"]
+
+    date_limite = input("Nouvelle date limite : ")
+    if date_limite == "":
+        date_limite = tache["date_limite"]
+
+    stockage.modifier_tache(id_tache, titre=titre, description=description, responsable=responsable, priorite=priorite, date_limite=date_limite)
+    print("Tâche modifiée avec succès.")
 
 
 def action_modifier_statut() -> None:
