@@ -89,11 +89,11 @@ def action_supprimer() -> None:
 
 def action_resume() -> None:
     resume = stockage.obtenir_resume()
-    print("\n--- RÉSUMÉ DES TÂCHES ---")
-    print(f"Total      : {resume['total']}")
-    print(f"À faire    : {resume['a_faire']}")
-    print(f"En cours   : {resume['en_cours']}")
-    print(f"Terminées  : {resume['terminee']}")
+    print("--- RÉSUMÉ DES TÂCHES ---")
+    print("Total :", resume["total"])
+    print("À faire :", resume["a_faire"])
+    print("En cours :", resume["en_cours"])
+    print("Terminées :", resume["terminee"])
 
 
 # Initialise le registre avec les commandes par défaut.
