@@ -85,7 +85,7 @@ def action_modifier() -> None:
         print(t["id"], "-", t["titre"])
 
     try:
-        id_tache = int(input("ID de la tâche à modifier : "))
+        id_tache = int(input("ID de la tâche à modifier : ").strip())
     except ValueError:
         print("Identifiant invalide.")
         return
@@ -95,20 +95,20 @@ def action_modifier() -> None:
         print("Tâche introuvable.")
         return
 
-    titre = input("Nouveau titre : ")
+    titre = input("Nouveau titre : ").strip()
     if titre == "":
         titre = tache["titre"]
 
-    description = input("Nouvelle description : ")
+    description = input("Nouvelle description : ").strip()
     if description == "":
         description = tache["description"]
 
-    responsable = input("Nouveau responsable : ")
+    responsable = input("Nouveau responsable : ").strip()
     if responsable == "":
         responsable = tache["responsable"]
 
     print("Priorité : 1. Faible | 2. Moyenne | 3. Élevée")
-    choix = input("Votre choix (1-3) : ")
+    choix = input("Votre choix (1-3) : ").strip()
     if choix == "1":
         priorite = "Faible"
     elif choix == "2":
@@ -118,7 +118,7 @@ def action_modifier() -> None:
     else:
         priorite = tache["priorite"]
 
-    date_limite = input("Nouvelle date limite : ")
+    date_limite = input("Nouvelle date limite : ").strip()
     if date_limite == "":
         date_limite = tache["date_limite"]
 
