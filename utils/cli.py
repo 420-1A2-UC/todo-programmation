@@ -76,7 +76,54 @@ def action_rechercher() -> None:
 
 
 def action_modifier() -> None:
-    print("-> Option choisie : Modifier une tâche")
+    taches = stockage.charger_taches()
+    if len(taches) == 0:
+        print("Aucune tâche enregistrée.")
+        return
+
+    for t in taches:
+        print(t["id"], "-", t["titre"])
+
+    try:
+        id_tache = int(input("ID de la tâche à modifier : ").strip())
+    except ValueError:
+        print("Identifiant invalide.")
+        return
+
+    tache = stockage.trouver_tache_par_id(id_tache)
+    if tache is None:
+        print("Tâche introuvable.")
+        return
+
+    titre = input("Nouveau titre : ").strip()
+    if titre == "":
+        titre = tache["titre"]
+
+    description = input("Nouvelle description : ").strip()
+    if description == "":
+        description = tache["description"]
+
+    responsable = input("Nouveau responsable : ").strip()
+    if responsable == "":
+        responsable = tache["responsable"]
+
+    print("Priorité : 1. Faible | 2. Moyenne | 3. Élevée")
+    choix = input("Votre choix (1-3) : ").strip()
+    if choix == "1":
+        priorite = "Faible"
+    elif choix == "2":
+        priorite = "Moyenne"
+    elif choix == "3":
+        priorite = "Élevée"
+    else:
+        priorite = tache["priorite"]
+
+    date_limite = input("Nouvelle date limite : ").strip()
+    if date_limite == "":
+        date_limite = tache["date_limite"]
+
+    stockage.modifier_tache(id_tache, titre=titre, description=description, responsable=responsable, priorite=priorite, date_limite=date_limite)
+    print("Tâche modifiée avec succès.")
 
 
 def action_modifier_statut() -> None:
