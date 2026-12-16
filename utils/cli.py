@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 # Importer la gestion de stockage
-import stockage
+from utils import stockage
 
 # Type d'une action de commande : fonction sans argument ne retournant rien.
 TypeAction = Callable[[], None]
@@ -88,7 +88,12 @@ def action_supprimer() -> None:
 
 
 def action_resume() -> None:
-    print("-> Option choisie : Afficher le résumé des tâches")
+    resume = stockage.obtenir_resume()
+    print("--- RÉSUMÉ DES TÂCHES ---")
+    print("Total :", resume["total"])
+    print("À faire :", resume["a_faire"])
+    print("En cours :", resume["en_cours"])
+    print("Terminées :", resume["terminee"])
 
 
 # Initialise le registre avec les commandes par défaut.
