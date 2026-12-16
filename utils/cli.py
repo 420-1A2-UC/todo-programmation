@@ -1,6 +1,7 @@
 # Module CLI gérant le menu interactif et le registre des commandes.
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Callable
 
 # Importer la gestion de stockage
@@ -37,7 +38,47 @@ def enregistrer_commande(cle: str, titre: str, action: TypeAction) -> Commande:
 
 # Actions par défaut (exemples de base à implémenter par l'équipe).
 def action_ajouter() -> None:
-    print("-> Option choisie : Ajouter une tâche")
+    # Le titre est obligatoire.
+    titre = input("Entrez le titre : ").strip()
+    if not titre:
+        print("Le titre ne peut pas être vide.")
+        return
+
+    description = input("Entrez la description : ").strip()
+    responsable = input("Entrez le responsable : ").strip()
+
+    priorites = {"a": "Faible", "b": "Moyenne", "c": "Élevée", "": "Moyenne"}
+    while True:
+        print("    a. Faible\n    b. Moyenne\n    c. Élevée")
+        choix = input("Entrez la priorité [défaut: b] : ").strip().lower()
+        if choix in priorites:
+            priorite = priorites[choix]
+            break
+        print("Option invalide.")
+
+    # La date limite est optionnelle, mais doit être valide si elle est saisie.
+    while True:
+        date_limite = input("Entrez la date de fin (AAAA-MM-JJ, optionnel) : ").strip()
+        if not date_limite:
+            break
+        try:
+            date_limite = datetime.strptime(date_limite, "%Y-%m-%d").date().isoformat()
+            break
+        except ValueError:
+            print("Format de date invalide. Veuillez entrer la date au format AAAA-MM-JJ.")
+
+    statuts = {"1": "À faire", "2": "En cours", "3": "Terminée", "": "À faire"}
+    while True:
+        print("    1. À faire\n    2. En cours\n    3. Terminée")
+        choix = input("Entrez le statut [défaut: 1] : ").strip()
+        if choix in statuts:
+            statut = statuts[choix]
+            break
+        print("Option invalide.")
+
+    # L'identifiant est attribué automatiquement par le stockage.
+    tache = stockage.ajouter_tache(titre, description, responsable, priorite, date_limite, statut)
+    print(f"Tâche #{tache['id']} « {tache['titre']} » ajoutée avec succès.")
 
 
 def action_afficher() -> None:
@@ -131,7 +172,25 @@ def action_modifier_statut() -> None:
 
 
 def action_supprimer() -> None:
-    print("-> Option choisie : Supprimer une tâche")
+    taches = stockage.charger_taches()
+    if not taches:
+        print("Aucune tâche enregistrée.")
+        return
+
+    print("Liste des tâches :")
+    for t in taches:
+        print(t["id"], "-", t["titre"])
+
+    identifiant = input("Entrez l'identifiant : ").strip()
+    if not identifiant.isdecimal():
+        print("Identifiant invalide.")
+        return
+
+    # supprimer_tache retourne False si la tâche n'existe pas.
+    if stockage.supprimer_tache(int(identifiant)):
+        print("Tâche supprimée avec succès.")
+    else:
+        print("Aucune tâche trouvée avec cet identifiant.")
 
 
 def action_resume() -> None:
