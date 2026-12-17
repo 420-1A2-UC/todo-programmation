@@ -168,7 +168,55 @@ def action_modifier() -> None:
 
 
 def action_modifier_statut() -> None:
-    print("-> Option choisie : Modifier le statut d'une tâche")
+    # charge les tâches
+    taches = stockage.charger_taches()
+
+    # arrête si la liste est vide
+    if not taches:
+        print("Aucune tâche enregistrée.")
+        return
+
+    # affiche la liste
+    print("Tâches :")
+    for tache in taches:
+        print("ID :", tache["id"])
+        print("Titre :", tache["titre"])
+        print("Statut :", tache["statut"])
+        print()
+
+    # demande l'id
+    try:
+        id_tache = int(input("ID de la tâche à modifier : ").strip())
+    except ValueError:
+        print("Identifiant invalide.")
+        return
+
+    # cherche la tâche
+    tache = stockage.trouver_tache_par_id(id_tache)
+    if tache is None:
+        print("Tâche introuvable.")
+        return
+
+    # choix des statuts
+    statuts = {"1": "À faire", "2": "En cours", "3": "Terminée"}
+    while True:
+        print("1. À faire\n2. En cours\n3. Terminée")
+        choix = input("Nouveau statut (1-3) : ").strip()
+
+        if choix in statuts:
+            nouveau_statut = statuts[choix]
+            break
+
+        # redemande si choix invalide
+        print("Option invalide.")
+
+    # enregistre le statut
+    if stockage.modifier_statut(id_tache, nouveau_statut):
+        print("Statut modifié avec succès.")
+        print("Tâche :", id_tache, "-", tache["titre"])
+        print("Nouveau statut :", nouveau_statut)
+    else:
+        print("Tâche introuvable.")
 
 
 def action_supprimer() -> None:
